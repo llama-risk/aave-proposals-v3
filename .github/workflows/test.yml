@@ -29,9 +29,45 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: aave-dao/action-rpc-env@main
-        with:
-          ALCHEMY_API_KEY: ${{ secrets.ALCHEMY_API_KEY }}
+      - name: Configure dRPC for Foundry
+        shell: bash
+        env:
+          DRPC_API_KEY: ${{ secrets.DRPC_API_KEY }}
+        run: |
+          if [[ -z "$DRPC_API_KEY" ]]; then
+            echo "::error::Set the DRPC_API_KEY Actions secret to run fork tests."
+            exit 1
+          fi
+
+          set_rpc() {
+            local url="https://lb.drpc.live/$2/$DRPC_API_KEY"
+            echo "::add-mask::$url"
+            echo "RPC_$1=$url" >> "$GITHUB_ENV"
+          }
+
+          set_rpc MAINNET ethereum
+          set_rpc OPTIMISM optimism
+          set_rpc AVALANCHE avalanche
+          set_rpc POLYGON polygon
+          set_rpc ARBITRUM arbitrum
+          set_rpc FANTOM fantom
+          set_rpc HARMONY harmony-0
+          set_rpc METIS metis
+          set_rpc BASE base
+          set_rpc ZKEVM polygon-zkevm
+          set_rpc GNOSIS gnosis
+          set_rpc BNB bsc
+          set_rpc ZKSYNC zksync
+          set_rpc LINEA linea
+          set_rpc CELO celo
+          set_rpc SONIC sonic
+          set_rpc SONEIUM soneium
+          set_rpc INK ink
+          set_rpc PLASMA plasma
+          set_rpc MANTLE mantle
+          set_rpc XLAYER xlayer
+          set_rpc MEGAETH megaeth
+          set_rpc MONAD monad-mainnet
 
       # we simply use foundry zk for all jobs in this repo
       - name: Run Foundry setup
@@ -42,6 +78,9 @@ jobs:
       - name: Run Forge tests
         id: test
         uses: aave-dao/github-workflows/.github/actions/foundry-test@main
+        env:
+          # Historical Scroll forks require a public archive RPC.
+          FOUNDRY_NO_MATCH_PATH: "src/**/AaveV3Scroll_*.t.sol"
         with:
           MODE: "CHANGED"
           FOUNDRY_PROFILE: "test"

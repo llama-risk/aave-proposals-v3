@@ -50,10 +50,13 @@ cast block-number --rpc-url $RPC_AVALANCHE
 Configure RPC endpoints in `.env`. Format example:
 
 ```bash
-RPC_MAINNET=https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY
-RPC_AVALANCHE=https://avax-mainnet.g.alchemy.com/v2/YOUR_KEY
-RPC_ARBITRUM=https://arb-mainnet.g.alchemy.com/v2/YOUR_KEY
+RPC_MAINNET=https://lb.drpc.live/ethereum/YOUR_KEY
+RPC_AVALANCHE=https://lb.drpc.live/avalanche/YOUR_KEY
+RPC_ARBITRUM=https://lb.drpc.live/arbitrum/YOUR_KEY
 ```
+
+GitHub Actions uses the `DRPC_API_KEY` secret for fork tests. Scroll is retired from CI.
+For a local full-suite run, use `forge test --no-match-path 'src/**/AaveV3Scroll_*.t.sol'`.
 
 ## Default Test Suite
 
